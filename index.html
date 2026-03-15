@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>energiq – Connecting Energy. Powering Mobility.</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Phone Frame Wrapper -->
+  <div class="phone-frame-outer">
+    <div class="phone-frame">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span class="status-time" id="statusTime">9:41</span>
+        <div class="status-icons">
+          <span>▲▲▲</span>
+          <span>WiFi</span>
+          <span class="battery-icon">⬛ 87%</span>
+        </div>
+      </div>
+
+      <!-- App Shell -->
+      <div class="app-shell" id="appShell">
+
+        <!-- ======= SCREEN: HOME/MAP ======= -->
+        <div class="screen active" id="screenHome">
+          <!-- Top Header -->
+          <div class="top-header">
+            <div class="header-brand">
+              <span class="logo-bolt">⚡</span>
+              <span class="logo-text">energiq</span>
+            </div>
+            <div class="header-actions">
+              <button class="icon-btn" id="demoToggleBtn" title="Demo Mode">🎮</button>
+              <button class="icon-btn notif-btn" id="notifBtn" title="Notifications">
+                🔔<span class="notif-dot"></span>
+              </button>
+              <div class="avatar-mini" id="topAvatar">JL</div>
+            </div>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="search-bar-wrap">
+            <div class="search-bar" id="searchBarHome">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search chargers, areas…" id="homeSearchInput" />
+              <button class="filter-pill" id="filterToggleBtn">⚙ Filter</button>
+            </div>
+          </div>
+
+          <!-- Filter Panel -->
+          <div class="filter-panel" id="filterPanel">
+            <div class="filter-row">
+              <span class="filter-label">Type</span>
+              <div class="filter-chips">
+                <button class="chip active" data-filter="type" data-val="all">All</button>
+                <button class="chip" data-filter="type" data-val="fast">⚡ Fast</button>
+                <button class="chip" data-filter="type" data-val="medium">🔋 Medium</button>
+                <button class="chip" data-filter="type" data-val="slow">🐢 Slow</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">Status</span>
+              <div class="filter-chips">
+                <button class="chip active" data-filter="status" data-val="all">All</button>
+                <button class="chip" data-filter="status" data-val="available">🟢 Available</button>
+                <button class="chip" data-filter="status" data-val="partial">🟡 Partial</button>
+                <button class="chip" data-filter="status" data-val="full">🔴 Full</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">Price/kWh</span>
+              <div class="filter-range">
+                <input type="range" min="0" max="5" step="0.5" value="5" id="priceRange" />
+                <span id="priceRangeVal">Up to $5.0</span>
+              </div>
+            </div>
+            <div class="filter-row">
+              <span class="filter-label">Amenities</span>
+              <div class="filter-chips">
+                <button class="chip" data-filter="amenity" data-val="parking">🅿 Parking</button>
+                <button class="chip" data-filter="amenity" data-val="wifi">📶 WiFi</button>
+                <button class="chip" data-filter="amenity" data-val="restroom">🚻 Restroom</button>
+                <button class="chip" data-filter="amenity" data-val="cafe">☕ Café</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Battery Overlay -->
+          <div class="ai-battery-bar" id="aiBatteryBar">
+            <div class="battery-label">
+              <span>🔋 Battery:</span>
+              <span id="batteryPct">65%</span>
+            </div>
+            <input type="range" min="0" max="100" value="65" id="batterySlider" />
+            <button class="ai-route-btn" id="planRouteBtn">🤖 AI Route Plan</button>
+          </div>
+
+          <!-- Map -->
+          <div id="mapContainer"></div>
+
+          <!-- Map Legend -->
+          <div class="map-legend">
+            <div class="legend-item"><span class="legend-dot green"></span>Available</div>
+            <div class="legend-item"><span class="legend-dot yellow"></span>Partial</div>
+            <div class="legend-item"><span class="legend-dot red"></span>Full</div>
+          </div>
+
+          <!-- Live Ticker -->
+          <div class="live-ticker" id="liveTicker">
+            <span class="live-dot"></span>
+            <span id="tickerText">Live: 34 stations updated · 12 new slots opened</span>
+          </div>
+        </div>
+
+        <!-- ======= SCREEN: SEARCH ======= -->
+        <div class="screen" id="screenSearch">
+          <div class="top-header">
+            <div class="header-brand"><span class="logo-bolt">⚡</span><span class="logo-text">energiq</span></div>
+            <div class="header-actions"><div class="avatar-mini">JL</div></div>
+          </div>
+          <div class="screen-content">
+            <div class="search-page-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search stations, areas, operators…" id="mainSearchInput" />
+            </div>
+
+            <div class="section-title">Recent Searches</div>
+            <div class="recent-list" id="recentList"></div>
+
+            <div class="section-title">Nearby Stations <span class="count-badge" id="nearbyCount"></span></div>
+            <div class="station-list" id="nearbyStationList"></div>
+
+            <div class="section-title">Favourites ❤️</div>
+            <div class="station-list" id="favouritesList"></div>
+          </div>
+        </div>
+
+        <!-- ======= SCREEN: BOOKINGS ======= -->
+        <div class="screen" id="screenBookings">
+          <div class="top-header">
+            <div class="header-brand"><span class="logo-bolt">⚡</span><span class="logo-text">Bookings</span></div>
+            <div class="header-actions">
+              <button class="text-btn" id="newBookingBtn">+ New</button>
+            </div>
+          </div>
+          <div class="screen-content">
+            <div class="booking-tabs">
+              <button class="btab active" data-tab="upcoming">Upcoming</button>
+              <button class="btab" data-tab="active">Active</button>
+              <button class="btab" data-tab="past">Past</button>
+            </div>
+            <div id="bookingList"></div>
+          </div>
+        </div>
+
+        <!-- ======= SCREEN: PROFILE ======= -->
+        <div class="screen" id="screenProfile">
+          <div class="top-header">
+            <div class="header-brand"><span class="logo-bolt">⚡</span><span class="logo-text">Profile</span></div>
+            <div class="header-actions">
+              <button class="icon-btn" id="fleetToggleBtn" title="Toggle B2B Fleet Mode">🏢</button>
+            </div>
+          </div>
+          <div class="screen-content" id="profileContent"></div>
+        </div>
+
+      </div><!-- /app-shell -->
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-screen="screenHome">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-label">Map</span>
+        </button>
+        <button class="nav-item" data-screen="screenSearch">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-label">Search</span>
+        </button>
+        <button class="nav-item" data-screen="screenBookings">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">Bookings</span>
+          <span class="nav-badge" id="bookingBadge">2</span>
+        </button>
+        <button class="nav-item" data-screen="screenProfile">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profile</span>
+        </button>
+      </nav>
+
+      <!-- ======= MODAL: STATION DETAILS ======= -->
+      <div class="modal-overlay" id="stationModal">
+        <div class="modal-sheet" id="stationSheet">
+          <div class="sheet-handle"></div>
+          <div id="stationModalContent"></div>
+        </div>
+      </div>
+
+      <!-- ======= MODAL: BOOKING FLOW ======= -->
+      <div class="modal-overlay" id="bookingModal">
+        <div class="modal-sheet" id="bookingSheet">
+          <div class="sheet-handle"></div>
+          <div id="bookingModalContent"></div>
+        </div>
+      </div>
+
+      <!-- ======= MODAL: NOTIFICATIONS ======= -->
+      <div class="modal-overlay" id="notifModal">
+        <div class="modal-sheet notif-sheet" id="notifSheet">
+          <div class="sheet-handle"></div>
+          <div id="notifModalContent"></div>
+        </div>
+      </div>
+
+      <!-- ======= MODAL: ROUTE PLAN ======= -->
+      <div class="modal-overlay" id="routeModal">
+        <div class="modal-sheet" id="routeSheet">
+          <div class="sheet-handle"></div>
+          <div id="routeModalContent"></div>
+        </div>
+      </div>
+
+      <!-- ======= MODAL: FLEET DASHBOARD ======= -->
+      <div class="modal-overlay" id="fleetModal">
+        <div class="modal-sheet fleet-sheet" id="fleetSheet">
+          <div class="sheet-handle"></div>
+          <div id="fleetModalContent"></div>
+        </div>
+      </div>
+
+      <!-- ======= MODAL: DEMO PANEL ======= -->
+      <div class="modal-overlay" id="demoModal">
+        <div class="modal-sheet demo-sheet">
+          <div class="sheet-handle"></div>
+          <div id="demoModalContent"></div>
+        </div>
+      </div>
+
+      <!-- PDPO Footer -->
+      <div class="pdpo-footer">
+        Personal data collected is governed by the PDPO (Cap. 486). 
+        <a href="#" onclick="return false;">Privacy Policy</a> · 
+        <a href="#" onclick="return false;">Terms of Use</a>
+      </div>
+
+    </div><!-- /phone-frame -->
+  </div><!-- /phone-frame-outer -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
